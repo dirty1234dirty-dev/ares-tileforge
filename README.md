@@ -240,6 +240,17 @@ If this skill saves you time, star the repository or share it with someone who n
 
 ---
 
+## Star history
+
+<p align="center">
+  <a href="https://star-history.com/#dirty1234dirty-dev/ares-tileforge&Date">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dirty1234dirty-dev/ares-tileforge&type=Date&theme=dark">
+      <img src="https://api.star-history.com/svg?repos=dirty1234dirty-dev/ares-tileforge&type=Date" alt="Star history of ares-tileforge" width="600">
+    </picture>
+  </a>
+</p>
+
 <details>
 <summary>🔎 關鍵詞 / Keywords：2D 遊戲 Agent Skill · 像素遊戲 · Godot · 垂直切片（點開展開）</summary>
 
