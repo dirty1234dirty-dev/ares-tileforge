@@ -196,3 +196,14 @@ Mousai Atelier 是 [OLITHM](https://olithm.com/?utm_source=github&utm_medium=rep
 ## English summary
 
 Ares Tileforge is a standalone Agent Skill for taking a 2D game from concept to a playable prototype. It borrows studio discipline: phase gates, definitions of ready and done, a smallest playable proof, non-goals, and acceptance evidence recorded in a handoff file. The 2D craft reference covers fixed logical resolution, integer scaling, fixed timesteps, procedural sprite anatomy, animation frame tables, layers, and asset policy. Quality gates check the playable path, game feel, balance, performance, accessibility, save compatibility, and store readiness. A debug stop rule prevents repeated blind fixes. A single-file canvas demo is included and runs without any external assets or services.
+
+---
+
+<details>
+<summary>🔎 關鍵詞 / Keywords：2D 遊戲 Agent Skill · 像素遊戲 · Godot · 垂直切片（點開展開）</summary>
+
+**繁中**：2D 遊戲技能、2D 遊戲 Agent Skill、遊戲原型、像素遊戲、精靈圖、tilemap、關卡設計、數值平衡、垂直切片、Godot、Phaser、遊戲手感、存檔除錯、遊戲企劃
+
+**English**: 2d game agent skill · game prototyping · pixel art sprites · tilemap · level design · game balance · vertical slice · godot · phaser · game feel debugging
+
+</details>

@@ -205,3 +205,14 @@ MIT. See [LICENSE](LICENSE). You may use, modify, and redistribute this skill; k
 [OLITHM](https://olithm.com/?utm_source=github&utm_medium=repo&utm_campaign=ares-tileforge) builds agent skills, LLM tooling, and cross-platform software. Visit [olithm.com](https://olithm.com/) for products, services, and support.
 
 If this skill saves you time, star the repository or share it with someone who needs it.
+
+---
+
+<details>
+<summary>🔎 關鍵詞 / Keywords：2D 遊戲 Agent Skill · 像素遊戲 · Godot · 垂直切片（點開展開）</summary>
+
+**繁中**：2D 遊戲技能、2D 遊戲 Agent Skill、遊戲原型、像素遊戲、精靈圖、tilemap、關卡設計、數值平衡、垂直切片、Godot、Phaser、遊戲手感、存檔除錯、遊戲企劃
+
+**English**: 2d game agent skill · game prototyping · pixel art sprites · tilemap · level design · game balance · vertical slice · godot · phaser · game feel debugging
+
+</details>
