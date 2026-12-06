@@ -3,7 +3,7 @@ name: ares-tileforge
 description: "從遊戲企劃到 2D 可玩原型：用工作室紀律定義最小可玩證明、垂直切片、手感與驗收證據，並給出精靈圖、tilemap、關卡節奏與數值平衡的可執行規格。Use when the user asks for a 2D game prototype, pixel-art sprite and tilemap setup, Godot or Phaser implementation, level and balance design, a vertical slice quality review, or debugging lost saves and mobile crashes. 觸發詞：遊戲、2D、像素風、精靈圖、sprite、tilemap、關卡、數值平衡、godot、phaser、可玩原型、遊戲企劃、垂直切片、存檔、閃退、遊戲手感、vertical slice。"
 license: MIT
 metadata:
-  version: "1.0.1"
+  version: "1.1.0"
   language: "zh-TW"
   tags: [game-development, 2d, prototype, pixel-art, quality-gates]
 ---
