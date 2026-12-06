@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny Arena - single-file 2D demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d12; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { image-rendering: pixelated; display: block; }
+</style>
+</head>
+<body>
+<canvas id="game" width="320" height="180"></canvas>
+<script>
+"use strict";
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const W = 320, H = 180;
+const STEP = 1 / 60;
+const SPEED = 74;
+const TOTAL_SHARDS = 5;
+
+const C = {
+  floor: "#121722", grid: "#1a2130", wall: "#2c3648",
+  ink: "#141018", body: "#7ec8a5", bodyDark: "#4e9273", bodyLight: "#a9e6c4",
+  scarf: "#e0673f", eye: "#f4f7f2", shard: "#f2c14e", shardHi: "#fff3c4",
+  hazard: "#cf4b4b", hazardDark: "#7e2b2b", ui: "#dfe7f2", dim: "#5c677a"
+};
+
+const spots = [
+  { x: 58, y: 52 }, { x: 120, y: 132 }, { x: 205, y: 44 },
+  { x: 262, y: 128 }, { x: 166, y: 96 }
+];
+
+const scuffs = [
+  { x: 86, y: 78, w: 10, h: 2 }, { x: 236, y: 66, w: 2, h: 12 },
+  { x: 176, y: 148, w: 14, h: 2 }, { x: 44, y: 96, w: 2, h: 10 },
+  { x: 292, y: 108, w: 8, h: 2 }
+];
+
+const keys = new Set();
+const player = { x: 40, y: 140, moving: false, anim: 0 };
+const hazard = { x: 160, y: 96 };
+let shards = [];
+let score = 0;
+let time = 0;
+let state = "play";
+
+function reset() {
+  player.x = 40; player.y = 140; player.anim = 0; player.moving = false;
+  shards = spots.map(p => ({ x: p.x, y: p.y, taken: false }));
+  score = 0; time = 0; state = "play";
+}
+
+function resize() {
+  const scale = Math.max(1, Math.floor(Math.min(window.innerWidth / W, window.innerHeight / H)));
+  canvas.style.width = W * scale + "px";
+  canvas.style.height = H * scale + "px";
+}
+
+window.addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) e.preventDefault();
+  keys.add(k);
+  if ((k === "r" || k === "enter") && state !== "play") reset();
+});
+window.addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+window.addEventListener("resize", resize);
+
+function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+function update(dt) {
+  time += dt;
+  player.anim += dt;
+
+  if (state === "play") {
+    let dx = 0, dy = 0;
+    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
+    if (keys.has("d") || keys.has("arrowright")) dx += 1;
+    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
+    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+    if (dx !== 0 || dy !== 0) {
+      const len = Math.hypot(dx, dy);
+      dx /= len; dy /= len;
+    }
+    player.moving = dx !== 0 || dy !== 0;
+    player.x = clamp(player.x + dx * SPEED * dt, 14, W - 14);
+    player.y = clamp(player.y + dy * SPEED * dt, 30, H - 24);
+
+    for (const s of shards) {
+      if (!s.taken && Math.hypot(player.x - s.x, player.y - s.y) < 10) {
+        s.taken = true; score += 1;
+      }
+    }
+
+    hazard.x = 175 + Math.sin(time * 1.05) * 78;
+    hazard.y = 92 + Math.sin(time * 1.85 + 1.2) * 32;
+
+    if (Math.hypot(player.x - hazard.x, player.y - hazard.y) < 10) state = "lose";
+    if (score === TOTAL_SHARDS) state = "win";
+  } else {
+    player.moving = false;
+  }
+}
+
+function part(x, y, w, h, color) {
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(Math.round(x) - 1, Math.round(y) - 1, w + 2, h + 2);
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+function drawPlayer() {
+  const x = Math.round(player.x);
+  const y = Math.round(player.y);
+  const phase = Math.floor(player.anim * 9) % 2;
+  const step = player.moving ? (phase === 0 ? 2 : 0) : 0;
+  const bob = player.moving ? (phase === 0 ? 0 : 1) : (Math.sin(player.anim * 2.4) > 0 ? 1 : 0);
+
+  const top = y - 16 + bob;
+  // back arm, back leg
+  part(x - 7, top + 8, 3, 6, C.bodyDark);
+  part(x - 5, top + 12 + step, 4, 5, C.bodyDark);
+  // torso
+  part(x - 5, top + 6, 10, 8, C.body);
+  // front leg, front arm
+  part(x + 1, top + 12 - step, 4, 5, C.body);
+  part(x + 4, top + 8, 3, 6, C.bodyLight);
+  // head and eye
+  part(x - 5, top, 10, 7, C.bodyLight);
+  part(x + 2, top + 2, 2, 2, C.eye);
+  // scarf: identity feature
+  part(x - 6, top + 6, 12, 2, C.scarf);
+  part(x - 9, top + 6, 3, 4, C.scarf);
+}
+
+function drawHazard() {
+  const x = Math.round(hazard.x), y = Math.round(hazard.y);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(time * 1.6);
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(-7, -7, 14, 14);
+  ctx.fillStyle = C.hazard;
+  ctx.fillRect(-5, -5, 10, 10);
+  ctx.fillStyle = C.hazardDark;
+  ctx.fillRect(-5, -5, 10, 3);
+  ctx.restore();
+  ctx.fillStyle = C.eye;
+  ctx.fillRect(x - 2, y - 1, 2, 2);
+  ctx.fillRect(x + 1, y - 1, 2, 2);
+}
+
+function drawShards() {
+  shards.forEach((s, i) => {
+    if (s.taken) return;
+    const lift = Math.sin(time * 3 + i) * 2;
+    const x = Math.round(s.x), y = Math.round(s.y + lift);
+    ctx.fillStyle = C.ink;
+    ctx.fillRect(x - 4, y - 4, 8, 8);
+    ctx.fillStyle = C.shard;
+    ctx.fillRect(x - 3, y - 3, 6, 6);
+    ctx.fillStyle = C.shardHi;
+    ctx.fillRect(x - 2, y - 2, 2, 2);
+  });
+}
+
+function drawFloor() {
+  ctx.fillStyle = C.floor;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = C.grid;
+  for (let gx = 16; gx < W; gx += 16) ctx.fillRect(gx, 0, 1, H);
+  for (let gy = 16; gy < H; gy += 16) ctx.fillRect(0, gy, W, 1);
+  ctx.fillStyle = "#182030";
+  for (const s of scuffs) ctx.fillRect(s.x, s.y, s.w, s.h);
+  ctx.fillStyle = C.wall;
+  ctx.fillRect(0, 0, W, 3);
+  ctx.fillRect(0, H - 3, W, 3);
+  ctx.fillRect(0, 0, 3, H);
+  ctx.fillRect(W - 3, 0, 3, H);
+}
+
+function drawHud() {
+  ctx.font = "8px monospace";
+  ctx.textBaseline = "top";
+  ctx.textAlign = "left";
+  ctx.fillStyle = C.ui;
+  ctx.fillText("SHARDS " + score + "/" + TOTAL_SHARDS, 10, 9);
+  ctx.fillStyle = C.dim;
+  ctx.fillText("WASD / ARROWS", W - 90, 9);
+
+  if (state === "play") {
+    ctx.fillStyle = C.dim;
+    ctx.fillText("AVOID THE RED HUNTER", 10, H - 18);
+  } else {
+    ctx.fillStyle = "rgba(8, 10, 15, 0.74)";
+    ctx.fillRect(0, 0, W, H);
+    ctx.textAlign = "center";
+    ctx.fillStyle = state === "win" ? C.shard : C.hazard;
+    ctx.font = "14px monospace";
+    ctx.fillText(state === "win" ? "ARENA CLEAR" : "CAUGHT", W / 2, 68);
+    ctx.fillStyle = C.ui;
+    ctx.font = "9px monospace";
+    ctx.fillText(state === "win" ? "You gathered every shard." : "The hunter found you.", W / 2, 92);
+    ctx.fillStyle = C.dim;
+    ctx.fillText("PRESS R OR ENTER TO RESTART", W / 2, 112);
+  }
+}
+
+function draw() {
+  drawFloor();
+  drawShards();
+  drawHazard();
+  drawPlayer();
+  drawHud();
+}
+
+let last = performance.now();
+let acc = 0;
+function frame(now) {
+  acc += Math.min((now - last) / 1000, 0.1);
+  last = now;
+  let steps = 0;
+  while (acc >= STEP && steps < 5) {
+    update(STEP);
+    acc -= STEP;
+    steps += 1;
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+resize();
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
